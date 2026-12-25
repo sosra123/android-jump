@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Jump 1.0</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#10152b;
+  color:white;
+  font-family:monospace;
+  text-align:center;
+}
+h1 { color:#50e878; }
+canvas {
+  width: min(96vw, 960px);
+  border:4px solid #50e878;
+  background:#18254a;
+  image-rendering:pixelated;
+  display:block;
+  margin:15px auto;
+}
+button {
+  background:#50e878;
+  color:#102018;
+  border:0;
+  padding:13px 22px;
+  font:bold 17px monospace;
+  cursor:pointer;
+  margin:5px;
+}
+p { color:#d0d9ed; }
+</style>
+</head>
+<body>
+
+<h1>🤖 ANDROID JUMP</h1>
+<p>Версия 1.0 | Пол — лава!</p>
+
+<canvas id="game" width="960" height="540"></canvas>
+
+<button onclick="restart()">ИГРАТЬ ЗАНОВО</button>
+<p>← → или A / D — движение | SPACE — прыжок | R — рестарт</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player, camera, won, lost;
+let keys = {};
+
+const platforms = [
+  [0,450,150,35],
+  [205,405,105,30],
+  [365,355,105,30],
+  [520,405,110,30],
+  [680,345,110,30],
+  [830,405,130,35]
+];
+
+function restart() {
+  player = {
+    x:45, y:390, w:30, h:38,
+    vx:0, vy:0, grounded:false
+  };
+  won = false;
+  lost = false;
+}
+
+restart();
+
+document.addEventListener("keydown", e => {
+  keys[e.code] = true;
+  if(["Space","ArrowLeft","ArrowRight","ArrowUp"].includes(e.code))
+    e.preventDefault();
+  if(e.code === "KeyR") restart();
+});
+
+document.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
+
+function drawAndroid(x,y) {
+  ctx.fillStyle="#43db70";
+  ctx.fillRect(x+4,y+7,22,25);
+  ctx.fillRect(x+7,y,16,12);
+
+  ctx.fillStyle="#43db70";
+  ctx.fillRect(x+2,y+4,4,10);
+  ctx.fillRect(x+24,y+4,4,10);
+
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(x+9,y+4,4,4);
+  ctx.fillRect(x+19,y+4,4,4);
+
+  ctx.fillStyle="#111";
+  ctx.fillRect(x+10,y+5,2,2);
+  ctx.fillRect(x+20,y+5,2,2);
+
+  ctx.fillStyle="#43db70";
+  ctx.fillRect(x+6,y+31,7,7);
+  ctx.fillRect(x+19,y+31,7,7);
+}
+
+function draw() {
+  ctx.fillStyle="#18254a";
+  ctx.fillRect(0,0,960,540);
+
+  // Звёзды
+  ctx.fillStyle="#ffffff";
+  for(let i=0;i<35;i++) {
+    let x=(i*137)%960;
+    let y=(i*73)%330;
+    ctx.fillRect(x,y,3,3);
+  }
+
+  // Лава
+  ctx.fillStyle="#ff492b";
+  ctx.fillRect(0,475,960,65);
+  ctx.fillStyle="#ffb52b";
+  for(let x=0;x<960;x+=35)
+    ctx.fillRect(x,475,18,8);
+
+  // Платформы
+  for(const p of platforms) {
+    ctx.fillStyle="#7652a8";
+    ctx.fillRect(p[0],p[1],p[2],p[3]);
+    ctx.fillStyle="#b58aff";
+    ctx.fillRect(p[0],p[1],p[2],7);
+  }
+
+  // Финишный флажок
+  ctx.fillStyle="#dddddd";
+  ctx.fillRect(916,290,6,115);
+  ctx.fillStyle="#ff3030";
+  ctx.fillRect(922,290,35,23);
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(922,313,35,5);
+
+  drawAndroid(player.x,player.y);
+
+  if(won || lost) {
+    ctx.fillStyle="rgba(0,0,0,0.78)";
+    ctx.fillRect(0,0,960,540);
+    ctx.textAlign="center";
+    ctx.fillStyle=won ? "#50ff82" : "#ff5656";
+    ctx.font="bold 48px monospace";
+    ctx.fillText(won ? "ТЫ ВЫИГРАЛ!" : "ТЫ УПАЛ!",480,235);
+    ctx.fillStyle="white";
+    ctx.font="23px monospace";
+    ctx.fillText(
+      won ? "Поздравляем!" : "Попробуй ещё раз!",
+      480,285
+    );
+    ctx.fillText("Нажми ИГРАТЬ ЗАНОВО",480,335);
+  }
+}
+
+function update() {
+  if(won || lost) return;
+
+  player.vx=0;
+
+  if(keys.ArrowLeft || keys.KeyA) player.vx=-4;
+  if(keys.ArrowRight || keys.KeyD) player.vx=4;
+
+  if((keys.Space || keys.ArrowUp || keys.KeyW)
+      && player.grounded) {
+    player.vy=-11;
+    player.grounded=false;
+  }
+
+  player.x+=player.vx;
+  player.x=Math.max(0,Math.min(930,player.x));
+
+  player.vy+=0.48;
+  let oldBottom=player.y+player.h;
+  player.y+=player.vy;
+  player.grounded=false;
+
+  for(const p of platforms) {
+    if(
+      player.vy>=0 &&
+      oldBottom<=p[1] &&
+      player.y+player.h>=p[1] &&
+      player.x+player.w>p[0] &&
+      player.x<p[0]+p[2]
+    ) {
+      player.y=p[1]-player.h;
+      player.vy=0;
+      player.grounded=true;
+    }
+  }
+
+  if(player.y>540) lost=true;
+
+  if(player.x+player.w>=910 &&
+     player.y+player.h>250 &&
+     player.y<410) {
+    won=true;
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+</body>
+</html>
