@@ -83,27 +83,35 @@ document.addEventListener("keyup", e => {
   keys[e.code] = false;
 });
 
+
 function drawAndroid(x,y) {
-  ctx.fillStyle="#43db70";
-  ctx.fillRect(x+4,y+7,22,25);
-  ctx.fillRect(x+7,y,16,12);
+  ctx.fillStyle = "#3DDC84";
 
-  ctx.fillStyle="#43db70";
-  ctx.fillRect(x+2,y+4,4,10);
-  ctx.fillRect(x+24,y+4,4,10);
+  // Антенны
+  ctx.fillRect(x+8,y,3,9);
+  ctx.fillRect(x+21,y,3,9);
 
-  ctx.fillStyle="#ffffff";
-  ctx.fillRect(x+9,y+4,4,4);
-  ctx.fillRect(x+19,y+4,4,4);
+  // Голова
+  ctx.fillRect(x+3,y+7,24,15);
 
-  ctx.fillStyle="#111";
-  ctx.fillRect(x+10,y+5,2,2);
-  ctx.fillRect(x+20,y+5,2,2);
+  // Глаза
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x+8,y+12,4,4);
+  ctx.fillRect(x+19,y+12,4,4);
 
-  ctx.fillStyle="#43db70";
-  ctx.fillRect(x+6,y+31,7,7);
-  ctx.fillRect(x+19,y+31,7,7);
+  // Тело
+  ctx.fillStyle = "#3DDC84";
+  ctx.fillRect(x+4,y+23,22,10);
+
+  // Руки
+  ctx.fillRect(x,y+24,4,10);
+  ctx.fillRect(x+26,y+24,4,10);
+
+  // Ноги
+  ctx.fillRect(x+7,y+33,6,5);
+  ctx.fillRect(x+18,y+33,6,5);
 }
+  
 
 function draw() {
   ctx.fillStyle="#18254a";
